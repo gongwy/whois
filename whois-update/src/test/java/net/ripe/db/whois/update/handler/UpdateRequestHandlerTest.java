@@ -1,6 +1,8 @@
 package net.ripe.db.whois.update.handler;
 
 import com.google.common.collect.Lists;
+import net.ripe.db.whois.common.Message;
+import net.ripe.db.whois.common.dao.jdbc.ObjectAlreadyExistsException;
 import net.ripe.db.whois.common.rpsl.ObjectType;
 import net.ripe.db.whois.common.rpsl.RpslObject;
 import net.ripe.db.whois.common.source.SourceContext;
@@ -24,12 +26,15 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.ArgumentCaptor;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Collections;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.containsString;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -83,6 +88,24 @@ public class UpdateRequestHandlerTest {
        // verify(dnsChecker).checkAll(updateRequest, updateContext);
         verify(singleUpdateHandler).handle(origin, Keyword.NONE, update, updateContext);
         verify(updateNotifier).sendNotifications(updateRequest, updateContext);
+    }
+
+    @Test
+    public void duplicateObjectReportsTypeAndKey() {
+        final RpslObject object = RpslObject.parse("inetnum: 192.0.2.0 - 192.0.2.255");
+        when(update.getSubmittedObject()).thenReturn(object);
+        when(updateRequest.getUpdates()).thenReturn(Lists.newArrayList(update));
+        when(ack.getUpdateStatus()).thenReturn(UpdateStatus.FAILED);
+        doThrow(new ObjectAlreadyExistsException(6, "192.0.2.0 - 192.0.2.255"))
+                .when(singleUpdateHandler).handle(origin, Keyword.NONE, update, updateContext);
+
+        subject.handle(updateRequest, updateContext);
+
+        final ArgumentCaptor<Message> message = ArgumentCaptor.forClass(Message.class);
+        verify(updateContext).failedUpdate(org.mockito.ArgumentMatchers.eq(update), message.capture());
+        assertThat(message.getValue().getFormattedText(), containsString("inetnum"));
+        assertThat(message.getValue().getFormattedText(), containsString("192.0.2.0 - 192.0.2.255"));
+        assertThat(message.getValue().getFormattedText(), containsString("already exists"));
     }
 
     @Test

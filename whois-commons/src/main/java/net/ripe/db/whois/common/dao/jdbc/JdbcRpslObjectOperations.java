@@ -300,7 +300,7 @@ public class JdbcRpslObjectOperations {
         );
 
         if (count != 0) {
-            throw new IllegalStateException("Object with type: " + objectTypeId + " and pkey: " + pkey + " already exists");
+            throw new ObjectAlreadyExistsException(objectTypeId, pkey);
         }
 
         return new SimpleJdbcInsert(jdbcTemplate)

@@ -46,6 +46,10 @@ public final class UpdateMessages {
         return new Message(Type.ERROR, "Unexpected error occurred");
     }
 
+    public static Message objectAlreadyExists(final RpslObject object) {
+        return new Message(Type.ERROR, "Object of type %s with key '%s' already exists", object.getType().getName(), object.getKey());
+    }
+
     public static Message filteredNotAllowed() {
         return new Message(Type.ERROR, "Cannot submit filtered whois output for updates");
     }
