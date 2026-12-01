@@ -61,9 +61,8 @@ public class MultipleUpdateHandler {
                 throw e;
             } catch (RuntimeException e) {
                 ipTreeUpdater.update();
-                updateContext.failedUpdate(update, UpdateMessages.unexpectedError());
+                updateContext.failedUpdate(update, UpdateFailureDetails.describe(update, e, LOGGER));
                 loggerContext.logUpdateFailed(update, e);
-                LOGGER.error("Updating {}", update.getSubmittedObject().getFormattedKey(), e);
                 throw e;
             } finally {
                 updateLog.logUpdateResult(updateRequest, updateContext, update, stopwatch.stop());

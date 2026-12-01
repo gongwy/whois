@@ -3,7 +3,6 @@ package net.ripe.db.whois.update.handler;
 import com.google.common.base.Stopwatch;
 import com.google.common.collect.Lists;
 import net.ripe.db.whois.common.source.SourceContext;
-import net.ripe.db.whois.common.dao.jdbc.ObjectAlreadyExistsException;
 import net.ripe.db.whois.update.dns.DnsChecker;
 import net.ripe.db.whois.update.domain.Ack;
 import net.ripe.db.whois.update.domain.Keyword;
@@ -170,14 +169,9 @@ public class UpdateRequestHandler {
                 updateContext.failedUpdate(update);
                 reattemptQueue.add(update);
                 loggerContext.logUpdateCompleted(update);
-            } catch (ObjectAlreadyExistsException e) {
-                updateContext.failedUpdate(update, UpdateMessages.objectAlreadyExists(update.getSubmittedObject()));
-                loggerContext.logUpdateFailed(update, e);
-                LOGGER.error("Updating {}", update.getSubmittedObject().getFormattedKey(), e);
             } catch (RuntimeException e) {
-                updateContext.failedUpdate(update, UpdateMessages.unexpectedError());
+                updateContext.failedUpdate(update, UpdateFailureDetails.describe(update, e, LOGGER));
                 loggerContext.logUpdateFailed(update, e);
-                LOGGER.error("Updating {}", update.getSubmittedObject().getFormattedKey(), e);
             } finally {
                 updateLog.logUpdateResult(updateRequest, updateContext, update, stopwatch.stop());
             }

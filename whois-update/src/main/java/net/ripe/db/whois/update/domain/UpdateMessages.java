@@ -50,6 +50,10 @@ public final class UpdateMessages {
         return new Message(Type.ERROR, "Object of type %s with key '%s' already exists", object.getType().getName(), object.getKey());
     }
 
+    public static Message diagnosticError(final String category, final String sqlState, final String reference) {
+        return new Message(Type.ERROR, "%s (SQLSTATE: %s; reference: %s)", category, sqlState, reference);
+    }
+
     public static Message filteredNotAllowed() {
         return new Message(Type.ERROR, "Cannot submit filtered whois output for updates");
     }
