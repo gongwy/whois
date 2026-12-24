@@ -574,7 +574,7 @@ public final class ObjectTemplate implements Comparable<ObjectTemplate> {
                 new ObjectTemplate(ObjectType.NAMESERVER, 57,
                         new AttributeTemplate(NAMESERVER, MANDATORY, SINGLE, PRIMARY_KEY, LOOKUP_KEY),
                         new AttributeTemplate(IPNUM, MANDATORY, MULTIPLE),
-                        new AttributeTemplate(NOTIFY, MANDATORY, MULTIPLE),
+                        new AttributeTemplate(NOTIFY, OPTIONAL, MULTIPLE),
                         new AttributeTemplate(CREATED, GENERATED, SINGLE),
                         new AttributeTemplate(LAST_MODIFIED, GENERATED, SINGLE),
                         new AttributeTemplate(SOURCE, MANDATORY, SINGLE)),

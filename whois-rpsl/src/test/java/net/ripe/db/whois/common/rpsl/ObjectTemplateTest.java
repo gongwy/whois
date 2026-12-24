@@ -58,6 +58,13 @@ public class ObjectTemplateTest {
     }
 
     @Test
+    public void nameserverNotifyIsOptional() {
+        ObjectTemplate template = ObjectTemplate.getTemplate(ObjectType.NAMESERVER);
+        RpslObject object = RpslObject.parse("nameserver: ns.example.edu.cn\nipnum: 192.0.2.1\nsource: CERNET");
+        assertThat(template.validate(object).hasErrors(), is(false));
+    }
+
+    @Test
     public void getMultipleAttributes(){
         final ObjectTemplate template = ObjectTemplate.getTemplate(ObjectType.AS_BLOCK);
         Set<AttributeType> multipleAttributes = template.getMultipleAttributes();
